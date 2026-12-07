@@ -17,11 +17,11 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.get_full() or self.username
+        return self.get_full_name() or self.username
 
 class UserPreference(models.Model):
     class Language(models.TextChoices):
-        ENGLISH = "EN", "English"
+        ENGLISH = "en", "English"
         TAMIL = "ta", "Tamil"
 
     class Theme(models.TextChoices):

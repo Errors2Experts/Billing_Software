@@ -4,7 +4,7 @@ from django.dispatch import receiver
 from .models import User, UserPreference
 
 @receiver(post_save, sender=User)
-def create_user_preference(sender, instance, created, **kwargs):
+def create_user_preference(sender, instance, created,  raw=False, **kwargs):
 
-    if created:
+    if created and not raw:
         UserPreference.objects.create(user=instance)
