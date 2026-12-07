@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'apps.user_admin',
 ]
 
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -75,6 +76,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'Billing_Software.wsgi.application'
+AUTH_USER_MODEL = 'user_admin.User'
 
 
 # Database
