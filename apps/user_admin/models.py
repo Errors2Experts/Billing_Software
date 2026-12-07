@@ -26,7 +26,7 @@ class UserPreference(models.Model):
 
     class Theme(models.TextChoices):
         LIGHT = "light", "Light"
-        DARK = "dark", "DARK"
+        DARK = "dark", "Dark"
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, 
                                 on_delete=models.CASCADE,
