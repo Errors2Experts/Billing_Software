@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import User, UserPreference
+from .models import RolePolicy, User, UserPreference
 
 
 @admin.register(User)
@@ -17,3 +17,9 @@ class CustomUserAdmin(UserAdmin):
 class UserPreferenceAdmin(admin.ModelAdmin):
     list_display = ("user", "language", "theme")
     list_select_related = ("user",)
+
+
+@admin.register(RolePolicy)
+class RolePolicyAdmin(admin.ModelAdmin):
+    list_display = ("group", "max_discount_percent")
+    list_select_related = ("group",)
