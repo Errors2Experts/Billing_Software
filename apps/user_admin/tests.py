@@ -9,21 +9,30 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.views import View
 
-from .models import RolePolicy, User, UserPreference
-from .permissions import RoleRequiredMixin, role_required
+from .models import (
+    RolePolicy,
+    User,
+    UserPreference,
+)
+from .permissions import (
+    RoleRequiredMixin,
+    role_required,
+)
 from .roles import Role
 
 
-# Common helper function
 def make_user(username, role=None):
+
     user = User.objects.create_user(
-        username,
-        f"{username}@shop.com",
-        "Pass@1234"
+        username=username,
+        email=f"{username}@shop.com",
+        password="Pass@1234",
     )
 
     if role:
-        user.groups.add(Group.objects.get(name=role))
+
+        group, _ = Group.objects.get_or_create(name=role)
+        user.groups.add(group)
 
     return user
 
@@ -31,77 +40,132 @@ def make_user(username, role=None):
 class UserModelTests(TestCase):
 
     def test_str_prefers_full_name_then_username(self):
-        self.assertEqual(
-            str(User(username="meena", first_name="Meena", last_name="K")),
-            "Meena K"
+
+        user = User(
+            username="meena",
+            first_name="Meena",
+            last_name="K",
         )
-        self.assertEqual(str(User(username="meena")), "meena")
+
+        self.assertEqual(str(user), "Meena K")
+
+        user.first_name = ""
+        user.last_name = ""
+
+        self.assertEqual(str(user), "meena")
 
     def test_blank_phone_is_stored_as_null(self):
+
         first = User.objects.create_user(
-            "u1", "u1@shop.com", "Pass@1234", phone=""
+            "u1",
+            "u1@shop.com",
+            "Pass@1234",
+            phone="",
         )
+
         second = User.objects.create_user(
-            "u2", "u2@shop.com", "Pass@1234", phone=""
+            "u2",
+            "u2@shop.com",
+            "Pass@1234",
+            phone="",
         )
 
         self.assertIsNone(first.phone)
         self.assertIsNone(second.phone)
 
     def test_email_must_be_unique(self):
-        User.objects.create_user("u1", "same@shop.com", "Pass@1234")
 
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            User.objects.create_user("u2", "same@shop.com", "Pass@1234")
-
-    def test_phone_must_be_unique(self):
         User.objects.create_user(
-            "u1", "u1@shop.com", "Pass@1234", phone="9876543210"
+            "u1",
+            "same@shop.com",
+            "Pass@1234",
         )
 
         with self.assertRaises(IntegrityError), transaction.atomic():
+
             User.objects.create_user(
-                "u2", "u2@shop.com", "Pass@1234", phone="9876543210"
+                "u2",
+                "same@shop.com",
+                "Pass@1234",
+            )
+
+    def test_phone_must_be_unique(self):
+
+        User.objects.create_user(
+            "u1",
+            "u1@shop.com",
+            "Pass@1234",
+            phone="9876543210",
+        )
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+
+            User.objects.create_user(
+                "u2",
+                "u2@shop.com",
+                "Pass@1234",
+                phone="9876543210",
             )
 
 
 class UserPreferenceTests(TestCase):
 
     def test_new_user_gets_default_preference(self):
-        user = User.objects.create_user("u1", "u1@shop.com", "Pass@1234")
+
+        user = User.objects.create_user(
+            "u1",
+            "u1@shop.com",
+            "Pass@1234",
+        )
 
         self.assertEqual(
             user.preference.language,
-            UserPreference.Language.ENGLISH
-        )
-        self.assertEqual(
-            user.preference.theme,
-            UserPreference.Theme.LIGHT
+            UserPreference.Language.ENGLISH,
         )
 
-    def test_saving_existing_user_does_not_create_second_preference(self):
-        user = User.objects.create_user("u1", "u1@shop.com", "Pass@1234")
+        self.assertEqual(
+            user.preference.theme,
+            UserPreference.Theme.LIGHT,
+        )
+
+    def test_existing_user_does_not_get_duplicate_preference(self):
+
+        user = User.objects.create_user(
+            "u1",
+            "u1@shop.com",
+            "Pass@1234",
+        )
+
         user.first_name = "Meena"
         user.save()
 
         self.assertEqual(
             UserPreference.objects.filter(user=user).count(),
-            1
+            1,
         )
 
-    def test_language_values_match_django_language_codes(self):
-        self.assertEqual(UserPreference.Language.values, ["en", "ta"])
+    def test_language_values(self):
+
+        self.assertEqual(
+            UserPreference.Language.values,
+            ["en", "ta"],
+        )
 
 
 class UserAdminTests(TestCase):
 
     def setUp(self):
+
         admin_user = User.objects.create_superuser(
-            "boss", "boss@shop.com", "Pass@1234"
+            "boss",
+            "boss@shop.com",
+            "Pass@1234",
         )
+
         self.client.force_login(admin_user)
 
     def test_admin_pages_load(self):
+
         pages = (
             "admin:user_admin_user_changelist",
             "admin:user_admin_user_add",
@@ -110,193 +174,276 @@ class UserAdminTests(TestCase):
         )
 
         for page in pages:
+
             with self.subTest(page=page):
-                self.assertEqual(
-                    self.client.get(reverse(page)).status_code,
-                    200
-                )
+
+                response = self.client.get(reverse(page))
+
+                self.assertEqual(response.status_code, 200)
 
 
 class RoleResolutionTests(TestCase):
 
     def test_superuser_is_admin(self):
+
         user = User.objects.create_superuser(
-            "boss", "boss@shop.com", "Pass@1234"
+            "boss",
+            "boss@shop.com",
+            "Pass@1234",
         )
+
         self.assertEqual(user.role, Role.ADMIN)
 
     def test_user_without_group_has_no_role(self):
+
         self.assertIsNone(make_user("nobody").role)
 
     def test_role_comes_from_group(self):
-        self.assertEqual(make_user("meena", Role.CASHIER).role, Role.CASHIER)
 
-    def test_highest_privilege_wins_when_user_has_two_roles(self):
+        self.assertEqual(
+            make_user("meena", Role.CASHIER).role,
+            Role.CASHIER,
+        )
+
+    def test_highest_privilege_wins(self):
+
         user = make_user("meena", Role.CASHIER)
-        user.groups.add(Group.objects.get(name=Role.ACCOUNTANT))
+
+        user.groups.add(
+            Group.objects.get(name=Role.ACCOUNTANT)
+        )
 
         self.assertEqual(user.role, Role.ACCOUNTANT)
 
-    def test_groups_that_are_not_roles_are_ignored(self):
+    def test_unrelated_groups_are_ignored(self):
+
         user = make_user("meena")
-        user.groups.add(Group.objects.create(name="Interns"))
+
+        user.groups.add(
+            Group.objects.create(name="Interns")
+        )
 
         self.assertIsNone(user.role)
 
-    def test_role_is_looked_up_once_per_user_instance(self):
+    def test_role_is_cached_per_user_instance(self):
+
         user = make_user("meena", Role.CASHIER)
 
         with self.assertNumQueries(1):
-            self.assertEqual(user.role, user.role)
+
+            self.assertEqual(user.role, Role.CASHIER)
+            self.assertEqual(user.role, Role.CASHIER)
 
 
 class DiscountLimitTests(TestCase):
 
     def set_limit(self, role, percent):
-        RolePolicy.objects.filter(group__name=role).update(
+
+        RolePolicy.objects.filter(
+            group__name=role
+        ).update(
             max_discount_percent=Decimal(percent)
         )
 
-    def test_admin_has_no_limit(self):
+    def test_admin_has_no_discount_limit(self):
+
         admin = make_user("admin1", Role.ADMIN)
 
         self.assertIsNone(admin.max_discount_percent)
         self.assertTrue(admin.can_give_discount(100))
 
-    def test_limited_role_can_give_discount_up_to_its_limit(self):
+    def test_cashier_discount_limit(self):
+
         self.set_limit(Role.CASHIER, "5")
+
         cashier = make_user("cashier1", Role.CASHIER)
 
         self.assertTrue(cashier.can_give_discount(5))
         self.assertTrue(cashier.can_give_discount("4.99"))
         self.assertFalse(cashier.can_give_discount("5.01"))
 
-    def test_roles_have_separate_limits(self):
+    def test_roles_have_separate_discount_limits(self):
+
         self.set_limit(Role.ACCOUNTANT, "10")
         self.set_limit(Role.CASHIER, "5")
 
         accountant = make_user("acc1", Role.ACCOUNTANT)
         cashier = make_user("cashier1", Role.CASHIER)
 
-        self.assertEqual(accountant.max_discount_percent, Decimal("10"))
-        self.assertEqual(cashier.max_discount_percent, Decimal("5"))
+        self.assertEqual(
+            accountant.max_discount_percent,
+            Decimal("10"),
+        )
 
-    def test_default_limit_is_zero_until_admin_sets_one(self):
+        self.assertEqual(
+            cashier.max_discount_percent,
+            Decimal("5"),
+        )
+
+    def test_default_discount_limit_is_zero(self):
+
         cashier = make_user("cashier1", Role.CASHIER)
 
-        self.assertEqual(cashier.max_discount_percent, Decimal("0"))
+        self.assertEqual(
+            cashier.max_discount_percent,
+            Decimal("0"),
+        )
+
         self.assertFalse(cashier.can_give_discount("0.01"))
 
     def test_user_without_role_cannot_give_discount(self):
-        self.assertFalse(make_user("nobody").can_give_discount("0.01"))
 
-    def test_missing_policy_row_means_zero(self):
-        RolePolicy.objects.filter(group__name=Role.CASHIER).delete()
+        user = make_user("nobody")
+
+        self.assertFalse(user.can_give_discount("0.01"))
+
+    def test_missing_policy_means_zero_discount(self):
+
+        RolePolicy.objects.filter(
+            group__name=Role.CASHIER
+        ).delete()
+
         cashier = make_user("cashier1", Role.CASHIER)
 
-        self.assertEqual(cashier.max_discount_percent, Decimal("0"))
+        self.assertEqual(
+            cashier.max_discount_percent,
+            Decimal("0"),
+        )
 
 
 class RolePolicyTests(TestCase):
 
-   def test_migration_creates_the_three_roles(self):
-    names = Group.objects.filter(
-        name__in=Role.All
-    ).values_list("name", flat=True)
+    def test_three_application_roles_exist(self):
 
-    self.assertCountEqual(names, Role.All)
+        names = Group.objects.filter(
+            name__in=Role.ALL
+        ).values_list(
+            "name",
+            flat=True,
+        )
 
-    def test_only_limited_roles_get_a_policy(self):
+        self.assertCountEqual(names, Role.ALL)
+
+    def test_only_limited_roles_have_policies(self):
+
         names = RolePolicy.objects.values_list(
-            "group__name", flat=True
+            "group__name",
+            flat=True,
         )
 
         self.assertCountEqual(
             names,
-            [Role.ACCOUNTANT, Role.CASHIER]
+            [Role.ACCOUNTANT, Role.CASHIER],
         )
 
-    def test_form_validation_rejects_limit_outside_0_to_100(self):
-        policy = RolePolicy.objects.get(group__name=Role.CASHIER)
+    def test_form_validation_rejects_invalid_discount(self):
+
+        policy = RolePolicy.objects.get(
+            group__name=Role.CASHIER
+        )
 
         for value in ("-1", "100.01"):
+
             with self.subTest(value=value):
+
                 policy.max_discount_percent = Decimal(value)
 
                 with self.assertRaises(ValidationError):
                     policy.full_clean()
 
-    def test_database_rejects_limit_outside_0_to_100(self):
+    def test_database_rejects_invalid_discount(self):
+
         with self.assertRaises(IntegrityError), transaction.atomic():
+
             RolePolicy.objects.filter(
                 group__name=Role.CASHIER
-            ).update(max_discount_percent=Decimal("101"))
+            ).update(
+                max_discount_percent=Decimal("101")
+            )
 
 
 class RoleRequiredTests(TestCase):
 
     def setUp(self):
+
         @role_required(Role.ADMIN, Role.ACCOUNTANT)
         def sample_view(request):
+
             return HttpResponse("ok")
 
         self.view = sample_view
 
-    def call(self, user):
+    def call_view(self, user):
+
         request = RequestFactory().get("/")
         request.user = user
 
         return self.view(request)
 
-    def test_allowed_roles_get_the_page(self):
+    def test_allowed_roles_can_access(self):
+
         for role in (Role.ADMIN, Role.ACCOUNTANT):
+
             with self.subTest(role=role):
-                response = self.call(
-                    make_user(f"user_{role}", role)
-                )
+
+                user = make_user(f"user_{role}", role)
+                response = self.call_view(user)
+
                 self.assertEqual(response.status_code, 200)
 
-    def test_other_roles_get_403(self):
-        with self.assertRaises(PermissionDenied):
-            self.call(make_user("cashier1", Role.CASHIER))
+    def test_other_roles_receive_403(self):
 
-    def test_user_without_role_gets_403(self):
-        with self.assertRaises(PermissionDenied):
-            self.call(make_user("nobody"))
+        user = make_user("cashier1", Role.CASHIER)
 
-    def test_anonymous_user_is_sent_to_login(self):
-        self.assertEqual(
-            self.call(AnonymousUser()).status_code,
-            302
-        )
+        with self.assertRaises(PermissionDenied):
+            self.call_view(user)
+
+    def test_user_without_role_receives_403(self):
+
+        with self.assertRaises(PermissionDenied):
+            self.call_view(make_user("nobody"))
+
+    def test_anonymous_user_is_redirected(self):
+
+        response = self.call_view(AnonymousUser())
+
+        self.assertEqual(response.status_code, 302)
 
 
 class RoleRequiredMixinTests(TestCase):
 
     class AdminOnlyView(RoleRequiredMixin, View):
+
         allowed_roles = (Role.ADMIN,)
 
         def get(self, request):
+
             return HttpResponse("ok")
 
-    def call(self, user):
+    def call_view(self, user):
+
         request = RequestFactory().get("/")
         request.user = user
 
         return self.AdminOnlyView.as_view()(request)
 
-    def test_allowed_role_gets_the_page(self):
-        self.assertEqual(
-            self.call(make_user("admin1", Role.ADMIN)).status_code,
-            200
-        )
+    def test_admin_can_access(self):
 
-    def test_other_role_gets_403(self):
+        user = make_user("admin1", Role.ADMIN)
+
+        response = self.call_view(user)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_other_role_receives_403(self):
+
+        user = make_user("cashier1", Role.CASHIER)
+
         with self.assertRaises(PermissionDenied):
-            self.call(make_user("cashier1", Role.CASHIER))
+            self.call_view(user)
 
-    def test_anonymous_user_is_sent_to_login(self):
-        self.assertEqual(
-            self.call(AnonymousUser()).status_code,
-            302
-        )
+    def test_anonymous_user_is_redirected(self):
+
+        response = self.call_view(AnonymousUser())
+
+        self.assertEqual(response.status_code, 302)

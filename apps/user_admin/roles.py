@@ -1,9 +1,13 @@
+
 class Role:
-    """Names of the Django groups that act as application roles."""
+    """Application roles used for Django group-based permissions."""
 
     ADMIN = "Admin"
     ACCOUNTANT = "Accountant"
     CASHIER = "Cashier"
 
-    All = (ADMIN, ACCOUNTANT, CASHIER)
-    
+    ALL = (
+        ADMIN,
+        ACCOUNTANT,
+        CASHIER,
+    )
