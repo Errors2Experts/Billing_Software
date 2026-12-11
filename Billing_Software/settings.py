@@ -116,11 +116,8 @@ STATICFILES_DIRS = [
 
 
 
-
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'billing@example.com'
-
-
 
 
 PASSWORD_RESET_TIMEOUT = 60 * 60

@@ -1,10 +1,12 @@
 {% load static i18n %}
+
 <!DOCTYPE html>
 {% get_current_language as CURRENT_LANGUAGE %}
 <html lang="{{ CURRENT_LANGUAGE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{% static 'images/favicon.ico' %}">
 
     <title>{% block title %}Billing Software{% endblock %}</title>
 
@@ -17,6 +19,7 @@
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 
 </head>
+
 
 <body class="{% if user.preference.theme == 'dark' %}dark-mode{% endif %}">
 
@@ -59,6 +62,20 @@
                     <a href="#" class="nav-link">Notifications</a>
                     <a href="#" class="nav-link">Settings</a>
                 </div>
+
+                {% if user.is_superuser or user.role == "Admin" %}
+<div class="nav-section">
+    <span class="nav-heading">{% trans "USER MANAGEMENT" %}</span>
+
+    <a href="{% url 'user_admin:user_list' %}" class="nav-link">
+        {% trans "All Users" %}
+    </a>
+
+    <a href="{% url 'user_admin:user_create' %}" class="nav-link">
+        {% trans "Add User" %}
+    </a>
+</div>
+{% endif %}
 
             </nav>
 
