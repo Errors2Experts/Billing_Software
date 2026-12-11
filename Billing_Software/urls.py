@@ -17,13 +17,21 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
+from django.views.i18n import set_language
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("accounts/", include("apps.user_admin.urls")),
-    path("", RedirectView.as_view(pattern_name="user_admin:login", permanent=False),
-          name="home"
-          ),
 
-   
+    path('i18n/setlang/', set_language, name='set_language'),
+
+    path("accounts/", include("apps.user_admin.urls")),
+
+    path(
+        "",
+        RedirectView.as_view(
+            pattern_name="user_admin:login",
+            permanent=False
+        ),
+        name="home"
+    ),
 ]
