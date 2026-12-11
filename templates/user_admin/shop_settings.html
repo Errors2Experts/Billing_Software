@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <h2 class="mb-4">Shop Profile</h2>
+
+            <form method="post" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <h4 class="mb-3">Business Details</h4>
+
+                {{ shop_form.as_p }}
+
+                <hr>
+
+                <h4 class="mb-3">Invoice Settings</h4>
+
+                {{ invoice_form.as_p }}
+
+                <button type="submit" class="btn btn-primary mt-3">
+                    Save Settings
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

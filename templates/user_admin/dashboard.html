@@ -1,0 +1,329 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Billing Software{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <header class="dashboard-header">
+
+        <div class="header-title">
+            <button class="mobile-menu-btn" id="menuToggle" aria-label="Open menu">
+                ☰
+            </button>
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>{% now "l, d M Y" %}</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+
+            <span class="sample-badge">Business Overview</span>
+
+            <button type="button" class="header-button">
+                EN | தமிழ்
+            </button>
+
+            <button type="button" class="header-button" id="themeToggle">
+                Dark mode
+            </button>
+
+            <div class="profile-menu">
+
+    <button type="button"
+            class="user-avatar"
+            id="profileToggle"
+            aria-label="Open profile menu"
+            aria-expanded="false">
+
+        {{ current_user.username|first|upper }}
+
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown" hidden>
+
+        <p>
+            {{ current_user.get_full_name|default:current_user.username }}
+        </p>
+
+        <span>{{ user_role }}</span>
+
+        <a href="{% url 'user_admin:logout' %}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+        </div>
+
+    </header>
+
+    
+
+
+    <section class="summary-section">
+
+        <div class="summary-card">
+
+            <p>Today sales</p>
+
+            <h2>
+                ₹{{ today_sales|default:"0"|floatformat:2 }}
+            </h2>
+
+            <span>{{ bills_today|default:"0" }} bills so far</span>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <p>Bills today</p>
+
+            <h2>{{ bills_today|default:"0" }}</h2>
+
+            <span>
+                Avg ₹{{ average_bill|default:"0"|floatformat:2 }} per bill
+            </span>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <p>Pending amount</p>
+
+            <h2 class="amount-orange">
+                ₹{{ pending_amount|default:"0"|floatformat:2 }}
+            </h2>
+
+            <span>
+                {{ customers_with_dues|default:"0" }} customers with dues
+            </span>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <p>Low-stock items</p>
+
+            <h2 class="amount-orange">
+                {{ low_stock_count|default:"0" }}
+            </h2>
+
+            <span>At or below reorder level</span>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="charts-section">
+
+        
+
+        <div class="dashboard-panel weekly-panel">
+
+            <div class="panel-heading">
+
+                <h3>Weekly sales</h3>
+
+                <span>This week</span>
+
+            </div>
+
+            <div class="weekly-chart">
+
+                <div class="chart-bars">
+
+                    {% for day in weekly_sales %}
+
+                    <div class="bar-column">
+
+                        <div class="bar-area">
+
+                            <span class="bar-amount">
+                                ₹{{ day.amount|default:"0"|floatformat:0 }}
+                            </span>
+
+                            <div
+                                class="sales-bar"
+                                style="height: {{ day.height_percent|default:0 }}%;"
+                                title="{{ day.label }}: ₹{{ day.amount }}"
+                            ></div>
+
+                        </div>
+
+                        <span class="bar-label">
+                            {{ day.label }}
+                        </span>
+
+                    </div>
+
+                    {% empty %}
+
+                    <p class="empty-message">
+                        No weekly sales data available.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+       
+
+        <div class="dashboard-panel payment-panel">
+
+            <div class="panel-heading">
+                <h3>Payment modes</h3>
+            </div>
+
+            <div class="payment-content">
+
+                <div
+                    class="donut-chart"
+                    style="
+                        --upi: {{ payment_modes.upi_percent|default:0 }}%;
+                        --cash: {{ payment_modes.cash_percent|default:0 }}%;
+                    "
+                    role="img"
+                    aria-label="Payment modes distribution"
+                ></div>
+
+                <div class="payment-legend">
+
+                    <div>
+                        <span class="legend-color upi"></span>
+                        UPI {{ payment_modes.upi_percent|default:0 }}%
+                    </div>
+
+                    <div>
+                        <span class="legend-color cash"></span>
+                        Cash {{ payment_modes.cash_percent|default:0 }}%
+                    </div>
+
+                    <div>
+                        <span class="legend-color card"></span>
+                        Card {{ payment_modes.card_percent|default:0 }}%
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+
+    <section class="product-section">
+        
+
+        <div class="dashboard-panel">
+
+            <div class="panel-heading">
+                <h3>Top-selling products</h3>
+            </div>
+
+            <div class="product-list">
+
+                {% for product in top_products %}
+
+                <div class="product-row">
+
+                    <span>{{ product.name }}</span>
+
+                    <strong>
+                        ₹{{ product.amount|floatformat:2 }}
+                    </strong>
+
+                </div>
+
+                {% empty %}
+
+                <p class="empty-message">
+                    No product sales available.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+       
+
+        <div class="dashboard-panel">
+
+            <div class="panel-heading">
+
+                <h3>Low-stock alerts</h3>
+
+                <a href="#" class="view-all">View all</a>
+
+            </div>
+
+            <div class="product-list">
+
+                {% for product in low_stock_products %}
+
+                <div class="product-row">
+
+                    <span>{{ product.name }}</span>
+
+                    <strong class="stock-warning">
+                        {{ product.quantity }} left
+                    </strong>
+
+                </div>
+
+                {% empty %}
+
+                <p class="empty-message">
+                    No low-stock products available.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <div class="dashboard-footer">
+
+        <span>
+            Logged in as:
+            <strong>
+                {{ current_user.get_full_name|default:current_user.username }}
+            </strong>
+        </span>
+
+        <span>
+            Role: <strong>{{ user_role }}</strong>
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}
