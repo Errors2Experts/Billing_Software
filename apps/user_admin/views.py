@@ -528,3 +528,21 @@ def backup_download(request):
 
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
+
+
+@login_required
+def dashboard_view(request):
+
+    context = {
+        "current_user": request.user,
+        "user_role": request.user.role or "No role assigned",
+        "users_count": User.objects.count(),
+        "audit_count": AuditLog.objects.count(),
+        "shop_profile": ShopProfile.objects.first(),
+    }
+
+    return render(
+        request,
+        "user_admin/dashboard.html",
+        context,
+    )

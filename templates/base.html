@@ -60,7 +60,9 @@
 
                     <a href="#" class="nav-link">Reports</a>
                     <a href="#" class="nav-link">Notifications</a>
-                    <a href="#" class="nav-link">Settings</a>
+                    <a href="{% url 'user_admin:shop_settings' %}" class="nav-link">
+    {% translate "Shop Settings" %}
+</a>
                 </div>
 
                 {% if user.is_superuser or user.role == "Admin" %}

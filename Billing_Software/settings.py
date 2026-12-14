@@ -114,6 +114,8 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
@@ -154,3 +156,6 @@ ROLE_LANDING_PAGES = {
 LOGIN_URL = 'user_admin:login'
 LOGIN_REDIRECT_URL = 'user_admin:dashboard'
 LOGOUT_REDIRECT_URL = 'user_admin:login'
+
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

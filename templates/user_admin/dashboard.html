@@ -1,6 +1,6 @@
 
 {% extends "base.html" %}
-{% load i18n %}
+{% load static i18n %}
 
 {% get_current_language as CURRENT_LANGUAGE %}
 
@@ -28,6 +28,25 @@
         </div>
 
         <div class="header-actions">
+
+            <!-- Shop Logo and Business Name -->
+            {% if shop_profile %}
+                <div class="shop-brand">
+
+                    {% if shop_profile.logo %}
+                        <img
+                            src="{{ shop_profile.logo.url }}"
+                            alt="{{ shop_profile.business_name }} Logo"
+                            class="shop-logo"
+                        >
+                    {% endif %}
+
+                    <span class="shop-name">
+                        {{ shop_profile.business_name }}
+                    </span>
+
+                </div>
+            {% endif %}
 
             <span class="sample-badge">
                 {% translate "Business Overview" %}
@@ -62,10 +81,12 @@
                 </select>
             </form>
 
+            <!-- Theme Toggle -->
             <button type="button" class="header-button" id="themeToggle">
                 {% translate "Dark mode" %}
             </button>
 
+            <!-- Profile Dropdown -->
             <div class="profile-menu">
 
                 <button
@@ -86,9 +107,29 @@
 
                     <span>{{ user_role }}</span>
 
-                    <a href="{% url 'user_admin:logout' %}">
-                        {% translate "Logout" %}
-                    </a>
+                    <button
+                        type="button"
+                        onclick="window.location.href='{% url 'user_admin:profile' %}'"
+                        class="profile-dropdown-btn"
+                    >
+                        {% translate "User Profile" %}
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="window.location.href='{% url 'user_admin:password_change' %}'"
+                        class="profile-dropdown-btn"
+                    >
+                        {% translate "Change Password" %}
+                    </button>
+
+                    <form method="post" action="{% url 'user_admin:logout' %}">
+                        {% csrf_token %}
+
+                        <button type="submit">
+                            {% translate "Logout" %}
+                        </button>
+                    </form>
 
                 </div>
 
@@ -117,7 +158,6 @@
 
         </div>
 
-
         <div class="summary-card">
 
             <p>{% translate "Bills today" %}</p>
@@ -131,7 +171,6 @@
             </span>
 
         </div>
-
 
         <div class="summary-card">
 
@@ -147,7 +186,6 @@
             </span>
 
         </div>
-
 
         <div class="summary-card">
 
@@ -185,33 +223,33 @@
 
                     {% for day in weekly_sales %}
 
-                    <div class="bar-column">
+                        <div class="bar-column">
 
-                        <div class="bar-area">
+                            <div class="bar-area">
 
-                            <span class="bar-amount">
-                                ₹{{ day.amount|default:"0"|floatformat:0 }}
+                                <span class="bar-amount">
+                                    ₹{{ day.amount|default:"0"|floatformat:0 }}
+                                </span>
+
+                                <div
+                                    class="sales-bar"
+                                    style="height: {{ day.height_percent|default:0 }}%;"
+                                    title="{{ day.label }}: ₹{{ day.amount }}"
+                                ></div>
+
+                            </div>
+
+                            <span class="bar-label">
+                                {{ day.label }}
                             </span>
-
-                            <div
-                                class="sales-bar"
-                                style="height: {{ day.height_percent|default:0 }}%;"
-                                title="{{ day.label }}: ₹{{ day.amount }}"
-                            ></div>
 
                         </div>
 
-                        <span class="bar-label">
-                            {{ day.label }}
-                        </span>
-
-                    </div>
-
                     {% empty %}
 
-                    <p class="empty-message">
-                        {% translate "No weekly sales data available." %}
-                    </p>
+                        <p class="empty-message">
+                            {% translate "No weekly sales data available." %}
+                        </p>
 
                     {% endfor %}
 
@@ -281,21 +319,21 @@
 
                 {% for product in top_products %}
 
-                <div class="product-row">
+                    <div class="product-row">
 
-                    <span>{{ product.name }}</span>
+                        <span>{{ product.name }}</span>
 
-                    <strong>
-                        ₹{{ product.amount|floatformat:2 }}
-                    </strong>
+                        <strong>
+                            ₹{{ product.amount|floatformat:2 }}
+                        </strong>
 
-                </div>
+                    </div>
 
                 {% empty %}
 
-                <p class="empty-message">
-                    {% translate "No product sales available." %}
-                </p>
+                    <p class="empty-message">
+                        {% translate "No product sales available." %}
+                    </p>
 
                 {% endfor %}
 
@@ -320,22 +358,22 @@
 
                 {% for product in low_stock_products %}
 
-                <div class="product-row">
+                    <div class="product-row">
 
-                    <span>{{ product.name }}</span>
+                        <span>{{ product.name }}</span>
 
-                    <strong class="stock-warning">
-                        {{ product.quantity }}
-                        {% translate "left" %}
-                    </strong>
+                        <strong class="stock-warning">
+                            {{ product.quantity }}
+                            {% translate "left" %}
+                        </strong>
 
-                </div>
+                    </div>
 
                 {% empty %}
 
-                <p class="empty-message">
-                    {% translate "No low-stock products available." %}
-                </p>
+                    <p class="empty-message">
+                        {% translate "No low-stock products available." %}
+                    </p>
 
                 {% endfor %}
 

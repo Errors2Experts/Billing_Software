@@ -190,10 +190,10 @@ class UserUpdateForm(StyledForm):
         return user
 
 
+
 class ShopProfileForm(StyledForm):
 
     class Meta:
-
         model = ShopProfile
 
         fields = (
@@ -207,6 +207,25 @@ class ShopProfileForm(StyledForm):
             "bank_account_number",
             "ifsc_code",
         )
+
+    def clean_gstin(self):
+        gstin = self.cleaned_data.get("gstin", "").strip().upper()
+
+        if gstin:
+            import re
+
+            pattern = (
+                r"^[0-9]{2}[A-Z]{5}[0-9]{4}"
+                r"[A-Z][1-9A-Z]Z[0-9A-Z]$"
+            )
+
+            if not re.fullmatch(pattern, gstin):
+                raise ValidationError(
+                    "Enter a valid 15-character GSTIN."
+                )
+
+        return gstin
+
 
 
 class InvoiceSettingsForm(StyledForm):
