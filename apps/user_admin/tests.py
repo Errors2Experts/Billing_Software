@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 
+
 from .models import (
     RolePolicy,
     User,
@@ -452,6 +453,82 @@ class RoleRequiredMixinTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
 
+class AdminRequiredTests(TestCase):
+
+    def setUp(self):
+        self.admin = make_user("admin_c1", Role.ADMIN)
+        self.superuser = User.objects.create_superuser(
+            "superadmin_c1",
+            "superadmin_c1@shop.com",
+            "Pass@1234",
+        )
+        self.accountant = make_user(
+            "accountant_c1",
+            Role.ACCOUNTANT,
+        )
+        self.cashier = make_user(
+            "cashier_c1",
+            Role.CASHIER,
+        )
+        self.no_role_user = make_user("norole_c1")
+
+    def test_admin_can_access(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.get(
+            reverse("user_admin:user_list")
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_superuser_can_access(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(
+            reverse("user_admin:user_list")
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_accountant_receives_403(self):
+        self.client.force_login(self.accountant)
+
+        response = self.client.get(
+            reverse("user_admin:user_list")
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_cashier_receives_403(self):
+        self.client.force_login(self.cashier)
+
+        response = self.client.get(
+            reverse("user_admin:user_list")
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_user_without_role_receives_403(self):
+        self.client.force_login(self.no_role_user)
+
+        response = self.client.get(
+            reverse("user_admin:user_list")
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(
+            reverse("user_admin:user_list")
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("user_admin:login")
+            + "?next="
+            + reverse("user_admin:user_list"),
+            fetch_redirect_response=False,
+        )
 
 class LoginLockoutTests(TestCase):
 
@@ -475,7 +552,7 @@ class LoginLockoutTests(TestCase):
         )
         self.assertTrue(self.user.is_locked())
         self.assertIsNotNone(self.user.locked_until)
-        
+
 
     def test_failed_attempts_are_not_incremented_during_active_lock(self):
 

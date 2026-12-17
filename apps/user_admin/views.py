@@ -4,6 +4,8 @@ import sqlite3
 import tempfile
 
 from pathlib import Path
+from functools import wraps
+from django.core.exceptions import PermissionDenied
 
 from django.conf import settings
 from django.contrib import messages
@@ -45,9 +47,7 @@ from .forms import (
 from .audit import log_action, Action
 
 
-# --------------------------------------------------
-# Authentication
-# --------------------------------------------------
+
 
 class UserLoginView(LoginView):
 
@@ -134,16 +134,22 @@ class ChangePasswordView(PasswordChangeView):
 
 
 def admin_required(view):
+    @wraps(view)
+    def _wrapped_view(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            raise PermissionDenied
 
-    return user_passes_test(
-        lambda user: (
-            user.is_authenticated
-            and (
-                user.is_superuser
-                or user.role == "Admin"
-            )
-        )
-    )(view)
+        if not (
+            request.user.is_superuser
+            or request.user.role == "Admin"
+        ):
+            raise PermissionDenied
+
+        return view(request, *args, **kwargs)
+
+    return _wrapped_view
+
+
 
 
 
