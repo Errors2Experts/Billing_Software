@@ -93,6 +93,7 @@ class User(AbstractUser):
 
         return Decimal(str(percent)) <= limit
 
+    
     def is_locked(self):
 
         return bool(
@@ -102,13 +103,22 @@ class User(AbstractUser):
 
     def register_failed_login(self):
 
+        now = timezone.now()
+
+        # Ignore additional attempts during an active lock.
+        if self.locked_until and self.locked_until > now:
+            return True
+
+        # Reset the previous attempts after the lock expires.
+        if self.locked_until and self.locked_until <= now:
+            self.failed_login_attempts = 0
+            self.locked_until = None
+
         self.failed_login_attempts += 1
 
+        # Lock the account after five failed attempts.
         if self.failed_login_attempts >= 5:
-
-            self.locked_until = (
-                timezone.now() + timedelta(minutes=15)
-            )
+            self.locked_until = now + timedelta(minutes=15)
 
         self.save(
             update_fields=[
@@ -132,6 +142,7 @@ class User(AbstractUser):
                     "locked_until",
                 ]
             )
+
 
 
 class UserPreference(models.Model):

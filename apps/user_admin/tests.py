@@ -4,9 +4,12 @@ from decimal import Decimal
 from django.contrib.auth.models import AnonymousUser, Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
+from datetime import timedelta
+
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.utils import timezone
 from django.views import View
 
 from .models import (
@@ -447,3 +450,66 @@ class RoleRequiredMixinTests(TestCase):
         response = self.call_view(AnonymousUser())
 
         self.assertEqual(response.status_code, 302)
+
+
+
+class LoginLockoutTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="locktest",
+            email="locktest@shop.com",
+            password="Pass@1234",
+        )
+
+    def test_account_locks_after_five_failed_attempts(self):
+
+        for _ in range(5):
+            self.user.register_failed_login()
+
+        self.user.refresh_from_db()
+
+        self.assertEqual(
+            self.user.failed_login_attempts,
+            5,
+        )
+        self.assertTrue(self.user.is_locked())
+        self.assertIsNotNone(self.user.locked_until)
+        
+
+    def test_failed_attempts_are_not_incremented_during_active_lock(self):
+
+        for _ in range(5):
+            self.user.register_failed_login()
+
+        self.user.refresh_from_db()
+        original_attempts = self.user.failed_login_attempts
+
+        self.user.register_failed_login()
+        self.user.refresh_from_db()
+
+        self.assertEqual(
+            self.user.failed_login_attempts,
+            original_attempts,
+        )
+        self.assertTrue(self.user.is_locked())
+
+    def test_failed_attempt_counter_resets_after_lock_expiry(self):
+
+        for _ in range(5):
+            self.user.register_failed_login()
+
+        self.user.locked_until = (
+            timezone.now() - timedelta(seconds=1)
+        )
+        self.user.save(update_fields=["locked_until"])
+
+        self.user.register_failed_login()
+        self.user.refresh_from_db()
+
+        self.assertEqual(
+            self.user.failed_login_attempts,
+            1,
+        )
+        self.assertFalse(self.user.is_locked())
+        self.assertIsNone(self.user.locked_until)
