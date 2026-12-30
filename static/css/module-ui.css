@@ -1,0 +1,243 @@
+
+/* Module 1 and Module 2 common UI */
+
+.module-page {
+    max-width: 1400px;
+    margin: 25px auto;
+    padding: 0 22px;
+    color: #263832;
+}
+
+.module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.module-header h1 {
+    margin: 6px 0;
+    font-size: 28px;
+}
+
+.module-header p,
+.muted-text {
+    color: #78847e;
+}
+
+.module-label {
+    color: #126756;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.module-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.module-card {
+    background: #ffffff;
+    border: 1px solid #e2e9e5;
+    border-radius: 13px;
+    padding: 23px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.module-card h3 {
+    font-size: 17px;
+    margin: 0 0 20px;
+}
+
+.module-card h2 {
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.user-avatar {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #105d50;
+    color: white;
+    border-radius: 50%;
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0ee;
+    font-size: 13px;
+}
+
+.detail-row span:first-child {
+    color: #78847e;
+}
+
+.detail-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.status-active,
+.status-inactive {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 20px;
+}
+
+.status-active {
+    color: #176b4c;
+    background: #e3f4ec;
+}
+
+.status-inactive {
+    color: #a33c34;
+    background: #fce9e7;
+}
+
+.module-btn {
+    display: inline-block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+}
+
+.primary-btn {
+    color: white;
+    background: #105d50;
+}
+
+.secondary-btn {
+    color: #28564b;
+    background: white;
+    border: 1px solid #cbd7d1;
+}
+
+.full-btn {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+}
+
+@media(max-width: 950px) {
+    .module-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .module-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .module-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.user-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e9e5;
+    border-radius: 10px;
+}
+
+.user-filter-form input,
+.user-filter-form select {
+    min-width: 180px;
+    padding: 11px 13px;
+    border: 1px solid #cbd7d1;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+}
+
+.user-filter-form input:focus,
+.user-filter-form select:focus {
+    border-color: #105d50;
+}
+
+.user-filter-form button,
+.user-filter-form a {
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .user-filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .user-filter-form input,
+    .user-filter-form select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* Phone number with country code */
+
+.phone-input-wrapper {
+    display: flex;
+    align-items: center;
+    border: 1px solid #cbd7d1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.phone-prefix {
+    padding: 10px 12px;
+    background: #f3f6f4;
+    color: #28564b;
+    border-right: 1px solid #cbd7d1;
+    font-weight: 600;
+}
+
+.phone-input-wrapper input {
+    border: none;
+    outline: none;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+/* Form help and validation messages */
+
+.field-help {
+    display: block;
+    margin-top: 5px;
+    color: #687a72;
+    font-size: 12px;
+}
+
+.field-error {
+    display: block;
+    margin-top: 5px;
+    color: #dc3545;
+    font-size: 12px;
+}

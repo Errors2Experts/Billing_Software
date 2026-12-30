@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block title %}User Details | Billing Software{% endblock %}
+
+{% block content %}
+<div class="module-page">
+
+    <div class="module-header">
+        <div>
+            <span class="module-label">MODULE 1 / USER MANAGEMENT</span>
+            <h1>User Details</h1>
+            <p>View staff account information and permissions.</p>
+        </div>
+
+        <a href="{% url 'user_admin:user_list' %}" class="module-btn secondary-btn">
+            Back to Users
+        </a>
+    </div>
+
+    <div class="module-grid">
+
+        <!-- User profile -->
+        <div class="module-card">
+            <h3>Profile Information</h3>
+
+            <div class="user-avatar">
+                {{ selected_user.username|first|upper }}
+            </div>
+
+            <h2>{{ selected_user.get_full_name|default:selected_user.username }}</h2>
+            <p class="muted-text">{{ selected_user.email|default:"Email not available" }}</p>
+
+            <div class="detail-row">
+                <span>Username</span>
+                <strong>{{ selected_user.username }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Phone</span>
+                <strong>{{ selected_user.phone|default:"—" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Date Joined</span>
+                <strong>{{ selected_user.date_joined|date:"d M Y" }}</strong>
+            </div>
+        </div>
+
+        <!-- Role and permission -->
+        <div class="module-card">
+            <h3>Role & Permissions</h3>
+
+            <div class="detail-row">
+                <span>Assigned Role</span>
+                <strong>{{ selected_user.role|default:"Not Assigned" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Groups</span>
+                <strong>
+                    {% for group in selected_user.groups.all %}
+                        {{ group.name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        No Groups
+                    {% endfor %}
+                </strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Staff Access</span>
+                <strong>{{ selected_user.is_staff|yesno:"Yes,No" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Superuser</span>
+                <strong>{{ selected_user.is_superuser|yesno:"Yes,No" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Account Status</span>
+                {% if selected_user.is_active %}
+                    <span class="status-active">Active</span>
+                {% else %}
+                    <span class="status-inactive">Inactive</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Acount Activity -->
+        <div class="module-card">
+            <h3>Account Activity</h3>
+
+            <div class="detail-row">
+                <span>Last Login</span>
+                <strong>
+                    {{ selected_user.last_login|date:"d M Y, h:i A"|default:"Never" }}
+                </strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Failed Login Attempts</span>
+                <strong>{{ selected_user.failed_login_attempts|default:0 }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Account Lock</span>
+                <strong>
+                    {% if selected_user.locked_until %}
+                        {{ selected_user.locked_until|date:"d M Y, h:i A" }}
+                    {% else %}
+                        Not Locked
+                    {% endif %}
+                </strong>
+            </div>
+
+            <a href="{% url 'user_admin:user_edit' selected_user.pk %}"
+               class="module-btn primary-btn full-btn">
+                Edit User
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

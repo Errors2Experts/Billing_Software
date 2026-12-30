@@ -1,7 +1,6 @@
 
 from django.contrib.auth.views import (
     LogoutView,
-    PasswordResetDoneView,
     PasswordResetCompleteView,
 )
 from django.urls import path
@@ -32,26 +31,24 @@ urlpatterns = [
         name="dashboard",
     ),
 
-    # Password reset
+    # Password reset using email OTP
     path(
         "password-reset/",
-        views.ResetPasswordView.as_view(),
+        views.password_reset_request,
         name="password_reset",
     ),
     path(
-        "password-reset/done/",
-        PasswordResetDoneView.as_view(
-            template_name="user_admin/password_reset_done.html"
-        ),
-        name="password_reset_done",
+        "password-reset/otp/",
+        views.password_reset_otp,
+        name="password_reset_otp",
     ),
     path(
-        "reset/<uidb64>/<token>/",
-        views.ResetConfirmView.as_view(),
-        name="password_reset_confirm",
+        "password-reset/new-password/",
+        views.password_reset_new,
+        name="password_reset_new",
     ),
     path(
-        "reset/done/",
+        "password-reset/complete/",
         PasswordResetCompleteView.as_view(
             template_name="user_admin/password_reset_complete.html"
         ),
@@ -76,6 +73,14 @@ urlpatterns = [
         views.user_create,
         name="user_create",
     ),
+
+
+path(
+    "users/<int:pk>/",
+    views.user_detail,
+    name="user_detail",
+),
+
     path(
         "users/<int:pk>/edit/",
         views.user_edit,
@@ -114,5 +119,10 @@ urlpatterns = [
         "backup/",
         views.backup_download,
         name="backup",
+    ),
+    path(
+        "backup/restore/",
+        views.restore_database,
+        name="backup_restore",
     ),
 ]

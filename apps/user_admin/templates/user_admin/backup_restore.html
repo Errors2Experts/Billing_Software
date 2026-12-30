@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Database Restore | Billing Software{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h4 mb-3">Database Backup & Restore</h2>
+
+                    <p>
+                        Download a current database backup before making
+                        changes.
+                    </p>
+
+                    <a class="btn btn-outline-primary mb-4"
+                       href="{% url 'user_admin:backup' %}">
+                        Download Database Backup
+                    </a>
+
+                    <hr>
+
+                    <h3 class="h5">Restore MySQL Database</h3>
+
+                    <div class="alert alert-warning" role="alert">
+                        Restoring replaces database contents and can cause
+                        data loss. A safety backup is created before restore.
+                        Only upload a trusted SQL backup.
+                    </div>
+
+                    <form method="post"
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="backup_file" class="form-label">
+                                SQL backup file
+                            </label>
+                            <input class="form-control"
+                                   type="file"
+                                   id="backup_file"
+                                   name="backup_file"
+                                   accept=".sql"
+                                   required>
+                            <div class="form-text">
+                                Maximum file size: 100 MB.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="confirmation" class="form-label">
+                                Type RESTORE to confirm
+                            </label>
+                            <input class="form-control"
+                                   type="text"
+                                   id="confirmation"
+                                   name="confirmation"
+                                   autocomplete="off"
+                                   required>
+                        </div>
+
+                        <button class="btn btn-danger"
+                                type="submit">
+                            Restore Database
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -17,9 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
+from django.contrib.auth.decorators import login_required
+from django.views.static import serve
 from django.views.i18n import set_language
 from django.conf import settings
-from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -27,6 +28,11 @@ urlpatterns = [
     path('i18n/setlang/', set_language, name='set_language'),
 
     path("accounts/", include("apps.user_admin.urls")),
+   # Module 2 - temporarily disabled
+   path("customers/", include("apps.customer.urls")),
+
+    # Module 6 - temporarily disabled
+    # path("notifications/", include("apps.notifications.urls")),
 
     path(
         "",
@@ -36,9 +42,15 @@ urlpatterns = [
         ),
         name="home"
     ),
+
+    path("", include("apps.customer.api_urls")),
 ]
-if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT,
-    )
+# Only authenticated users can request uploaded shop-logo files in LAN mode.
+urlpatterns += [
+    path(
+        "media/shop/logo/<path:path>",
+        login_required(serve),
+        {"document_root": settings.MEDIA_ROOT / "shop" / "logo"},
+        name="shop_logo_media",
+    ),
+]
