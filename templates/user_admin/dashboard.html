@@ -1,7 +1,12 @@
 
 {% extends "base.html" %}
+{% load static i18n %}
 
-{% block title %}Dashboard | Billing Software{% endblock %}
+{% get_current_language as CURRENT_LANGUAGE %}
+
+{% block title %}
+    {% translate "Dashboard" %} | Billing Software
+{% endblock %}
 
 {% block content %}
 
@@ -10,133 +15,205 @@
     <header class="dashboard-header">
 
         <div class="header-title">
+
             <button class="mobile-menu-btn" id="menuToggle" aria-label="Open menu">
                 ☰
             </button>
 
             <div>
-                <h1>Dashboard</h1>
+                <h1>{% translate "Dashboard" %}</h1>
                 <p>{% now "l, d M Y" %}</p>
             </div>
+
         </div>
 
         <div class="header-actions">
 
-            <span class="sample-badge">Business Overview</span>
+            <!-- Shop Logo and Business Name -->
+            {% if shop_profile %}
+                <div class="shop-brand">
 
-            <button type="button" class="header-button">
-                EN | தமிழ்
-            </button>
+                    {% if shop_profile.logo %}
+                        <img
+                            src="{{ shop_profile.logo.url }}"
+                            alt="{{ shop_profile.business_name }} Logo"
+                            class="shop-logo"
+                        >
+                    {% endif %}
 
+                    <span class="shop-name">
+                        {{ shop_profile.business_name }}
+                    </span>
+
+                </div>
+            {% endif %}
+
+            <span class="sample-badge">
+                {% translate "Business Overview" %}
+            </span>
+
+            <!-- Language Selection -->
+            <form action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="next"
+                    value="{{ request.get_full_path }}"
+                >
+
+                <select
+                    name="language"
+                    class="header-button"
+                    onchange="this.form.submit()"
+                    aria-label="Select language"
+                >
+                    <option value="en"
+                        {% if CURRENT_LANGUAGE == 'en' %}selected{% endif %}>
+                        English
+                    </option>
+
+                    <option value="ta"
+                        {% if CURRENT_LANGUAGE == 'ta' %}selected{% endif %}>
+                        தமிழ்
+                    </option>
+
+                </select>
+            </form>
+
+            <!-- Theme Toggle -->
             <button type="button" class="header-button" id="themeToggle">
-                Dark mode
+                {% translate "Dark mode" %}
             </button>
 
+            <!-- Profile Dropdown -->
             <div class="profile-menu">
 
-    <button type="button"
-            class="user-avatar"
-            id="profileToggle"
-            aria-label="Open profile menu"
-            aria-expanded="false">
+                <button
+                    type="button"
+                    class="user-avatar"
+                    id="profileToggle"
+                    aria-label="Open profile menu"
+                    aria-expanded="false"
+                >
+                    {{ current_user.username|first|upper }}
+                </button>
 
-        {{ current_user.username|first|upper }}
+                <div class="profile-dropdown" id="profileDropdown" hidden>
 
-    </button>
+                    <p>
+                        {{ current_user.get_full_name|default:current_user.username }}
+                    </p>
 
-    <div class="profile-dropdown" id="profileDropdown" hidden>
+                    <span>{{ user_role }}</span>
 
-        <p>
-            {{ current_user.get_full_name|default:current_user.username }}
-        </p>
+                    <button
+                        type="button"
+                        onclick="window.location.href='{% url 'user_admin:profile' %}'"
+                        class="profile-dropdown-btn"
+                    >
+                        {% translate "User Profile" %}
+                    </button>
 
-        <span>{{ user_role }}</span>
+                    <button
+                        type="button"
+                        onclick="window.location.href='{% url 'user_admin:password_change' %}'"
+                        class="profile-dropdown-btn"
+                    >
+                        {% translate "Change Password" %}
+                    </button>
 
-        <a href="{% url 'user_admin:logout' %}">
-            Logout
-        </a>
+                    <form method="post" action="{% url 'user_admin:logout' %}">
+                        {% csrf_token %}
 
-    </div>
+                        <button type="submit">
+                            {% translate "Logout" %}
+                        </button>
+                    </form>
 
-</div>
+                </div>
+
+            </div>
 
         </div>
 
     </header>
 
-    
 
-
+    <!-- Summary Cards -->
     <section class="summary-section">
 
         <div class="summary-card">
 
-            <p>Today sales</p>
+            <p>{% translate "Today sales" %}</p>
 
             <h2>
                 ₹{{ today_sales|default:"0"|floatformat:2 }}
             </h2>
 
-            <span>{{ bills_today|default:"0" }} bills so far</span>
-
-        </div>
-
-
-        <div class="summary-card">
-
-            <p>Bills today</p>
-
-            <h2>{{ bills_today|default:"0" }}</h2>
-
             <span>
-                Avg ₹{{ average_bill|default:"0"|floatformat:2 }} per bill
+                {{ bills_today|default:"0" }}
+                {% translate "bills so far" %}
             </span>
 
         </div>
 
+        <div class="summary-card">
+
+            <p>{% translate "Bills today" %}</p>
+
+            <h2>{{ bills_today|default:"0" }}</h2>
+
+            <span>
+                {% translate "Avg" %}
+                ₹{{ average_bill|default:"0"|floatformat:2 }}
+                {% translate "per bill" %}
+            </span>
+
+        </div>
 
         <div class="summary-card">
 
-            <p>Pending amount</p>
+            <p>{% translate "Pending amount" %}</p>
 
             <h2 class="amount-orange">
                 ₹{{ pending_amount|default:"0"|floatformat:2 }}
             </h2>
 
             <span>
-                {{ customers_with_dues|default:"0" }} customers with dues
+                {{ customers_with_dues|default:"0" }}
+                {% translate "customers with dues" %}
             </span>
 
         </div>
 
-
         <div class="summary-card">
 
-            <p>Low-stock items</p>
+            <p>{% translate "Low-stock items" %}</p>
 
             <h2 class="amount-orange">
                 {{ low_stock_count|default:"0" }}
             </h2>
 
-            <span>At or below reorder level</span>
+            <span>
+                {% translate "At or below reorder level" %}
+            </span>
 
         </div>
 
     </section>
 
 
-
+    <!-- Charts Section -->
     <section class="charts-section">
-
-        
 
         <div class="dashboard-panel weekly-panel">
 
             <div class="panel-heading">
 
-                <h3>Weekly sales</h3>
+                <h3>{% translate "Weekly sales" %}</h3>
 
-                <span>This week</span>
+                <span>{% translate "This week" %}</span>
 
             </div>
 
@@ -146,33 +223,33 @@
 
                     {% for day in weekly_sales %}
 
-                    <div class="bar-column">
+                        <div class="bar-column">
 
-                        <div class="bar-area">
+                            <div class="bar-area">
 
-                            <span class="bar-amount">
-                                ₹{{ day.amount|default:"0"|floatformat:0 }}
+                                <span class="bar-amount">
+                                    ₹{{ day.amount|default:"0"|floatformat:0 }}
+                                </span>
+
+                                <div
+                                    class="sales-bar"
+                                    style="height: {{ day.height_percent|default:0 }}%;"
+                                    title="{{ day.label }}: ₹{{ day.amount }}"
+                                ></div>
+
+                            </div>
+
+                            <span class="bar-label">
+                                {{ day.label }}
                             </span>
-
-                            <div
-                                class="sales-bar"
-                                style="height: {{ day.height_percent|default:0 }}%;"
-                                title="{{ day.label }}: ₹{{ day.amount }}"
-                            ></div>
 
                         </div>
 
-                        <span class="bar-label">
-                            {{ day.label }}
-                        </span>
-
-                    </div>
-
                     {% empty %}
 
-                    <p class="empty-message">
-                        No weekly sales data available.
-                    </p>
+                        <p class="empty-message">
+                            {% translate "No weekly sales data available." %}
+                        </p>
 
                     {% endfor %}
 
@@ -183,12 +260,10 @@
         </div>
 
 
-       
-
         <div class="dashboard-panel payment-panel">
 
             <div class="panel-heading">
-                <h3>Payment modes</h3>
+                <h3>{% translate "Payment modes" %}</h3>
             </div>
 
             <div class="payment-content">
@@ -212,12 +287,14 @@
 
                     <div>
                         <span class="legend-color cash"></span>
-                        Cash {{ payment_modes.cash_percent|default:0 }}%
+                        {% translate "Cash" %}
+                        {{ payment_modes.cash_percent|default:0 }}%
                     </div>
 
                     <div>
                         <span class="legend-color card"></span>
-                        Card {{ payment_modes.card_percent|default:0 }}%
+                        {% translate "Card" %}
+                        {{ payment_modes.card_percent|default:0 }}%
                     </div>
 
                 </div>
@@ -229,36 +306,34 @@
     </section>
 
 
-
-
+    <!-- Product Section -->
     <section class="product-section">
-        
 
         <div class="dashboard-panel">
 
             <div class="panel-heading">
-                <h3>Top-selling products</h3>
+                <h3>{% translate "Top-selling products" %}</h3>
             </div>
 
             <div class="product-list">
 
                 {% for product in top_products %}
 
-                <div class="product-row">
+                    <div class="product-row">
 
-                    <span>{{ product.name }}</span>
+                        <span>{{ product.name }}</span>
 
-                    <strong>
-                        ₹{{ product.amount|floatformat:2 }}
-                    </strong>
+                        <strong>
+                            ₹{{ product.amount|floatformat:2 }}
+                        </strong>
 
-                </div>
+                    </div>
 
                 {% empty %}
 
-                <p class="empty-message">
-                    No product sales available.
-                </p>
+                    <p class="empty-message">
+                        {% translate "No product sales available." %}
+                    </p>
 
                 {% endfor %}
 
@@ -267,15 +342,15 @@
         </div>
 
 
-       
-
         <div class="dashboard-panel">
 
             <div class="panel-heading">
 
-                <h3>Low-stock alerts</h3>
+                <h3>{% translate "Low-stock alerts" %}</h3>
 
-                <a href="#" class="view-all">View all</a>
+                <a href="#" class="view-all">
+                    {% translate "View all" %}
+                </a>
 
             </div>
 
@@ -283,21 +358,22 @@
 
                 {% for product in low_stock_products %}
 
-                <div class="product-row">
+                    <div class="product-row">
 
-                    <span>{{ product.name }}</span>
+                        <span>{{ product.name }}</span>
 
-                    <strong class="stock-warning">
-                        {{ product.quantity }} left
-                    </strong>
+                        <strong class="stock-warning">
+                            {{ product.quantity }}
+                            {% translate "left" %}
+                        </strong>
 
-                </div>
+                    </div>
 
                 {% empty %}
 
-                <p class="empty-message">
-                    No low-stock products available.
-                </p>
+                    <p class="empty-message">
+                        {% translate "No low-stock products available." %}
+                    </p>
 
                 {% endfor %}
 
@@ -308,18 +384,19 @@
     </section>
 
 
-
+    <!-- Footer -->
     <div class="dashboard-footer">
 
         <span>
-            Logged in as:
+            {% translate "Logged in as" %}:
             <strong>
                 {{ current_user.get_full_name|default:current_user.username }}
             </strong>
         </span>
 
         <span>
-            Role: <strong>{{ user_role }}</strong>
+            {% translate "Role" %}:
+            <strong>{{ user_role }}</strong>
         </span>
 
     </div>

@@ -421,3 +421,44 @@ body.dark-mode .dashboard-header h1 {
         font-size: 20px;
     }
 }
+
+.profile-dropdown-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.profile-dropdown-btn:hover {
+    background-color: rgba(128, 128, 128, 0.15);
+}
+
+
+/* Shop Branding */
+
+.shop-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.shop-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.shop-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}

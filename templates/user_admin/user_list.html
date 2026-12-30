@@ -14,6 +14,38 @@
         </a>
 
     </div>
+    <form method="GET" class="user-filter-form">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search by name, username, email or phone"
+        value="{{ search }}"
+    >
+
+    <select name="role">
+        <option value="">All Roles</option>
+        <option value="Admin" {% if selected_role == "Admin" %}selected{% endif %}>Admin</option>
+        <option value="Accountant" {% if selected_role == "Accountant" %}selected{% endif %}>Accountant</option>
+        <option value="Cashier" {% if selected_role == "Cashier" %}selected{% endif %}>Cashier</option>
+    </select>
+
+    <select name="status">
+        <option value="">All Status</option>
+        <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Inactive</option>
+    </select>
+
+    <button type="submit" class="module-btn primary-btn">
+        Search / Filter
+    </button>
+
+    <a href="{% url 'user_admin:user_list' %}"
+       class="module-btn secondary-btn">
+        Clear
+    </a>
+
+</form>
 
     <div class="card">
         <div class="card-body">
@@ -57,6 +89,11 @@
                                 </td>
 
                                 <td>
+
+                                     <a href="{% url 'user_admin:user_detail' user.pk %}"
+       class="module-btn secondary-btn">
+        View
+    </a>
 
                                     <a href="{% url 'user_admin:user_edit' user.pk %}"
                                        class="btn btn-sm btn-outline-primary">

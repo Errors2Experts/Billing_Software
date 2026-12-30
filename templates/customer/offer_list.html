@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Offers and Loyalty | Billing Software
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4 px-3 px-lg-4">
+
+    <!-- Page Heading -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+        <h2 class="h4 mb-0">
+            Offers, Coupons and Loyalty
+        </h2>
+
+        {% if user.is_superuser or user.role == "Admin" or user.role == "Accountant" %}
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a class="btn btn-primary"
+                   href="{% url 'customer:offer_add' %}">
+                    Add Offer
+                </a>
+
+                <a class="btn btn-outline-primary"
+                   href="{% url 'customer:coupon_add' %}">
+                    Add Coupon
+                </a>
+
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'customer:loyalty_rule' %}">
+                    Loyalty Settings
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Offers Table -->
+    <h3 class="h5">
+        Offers / Festival Schedule
+    </h3>
+
+    <div class="table-responsive card mb-4">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+                <tr>
+                    <th>Offer</th>
+                    <th>Discount</th>
+                    <th>Minimum bill</th>
+                    <th>Starts</th>
+                    <th>Ends</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for offer in offers %}
+
+                    <tr>
+
+                        <td>
+                            {{ offer.name }}
+
+                            <div class="small text-muted">
+                                {{ offer.description }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ offer.discount_value }}
+
+                            {% if offer.discount_type == "PERCENT" %}
+                                %
+                            {% else %}
+                                flat
+                            {% endif %}
+                        </td>
+
+                        <td>{{ offer.minimum_bill_value }}</td>
+
+                        <td>{{ offer.starts_at }}</td>
+
+                        <td>{{ offer.ends_at }}</td>
+
+                        <td>
+
+                            {% if offer.is_valid_now %}
+
+                                <span class="badge bg-success">
+                                    Active now
+                                </span>
+
+                            {% elif offer.is_active %}
+
+                                Scheduled / Expired
+
+                            {% else %}
+
+                                Inactive
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if user.is_superuser or user.role == "Admin" or user.role == "Accountant" %}
+
+                                <a href="{% url 'customer:offer_edit' offer.pk %}">
+                                    Edit
+                                </a>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            No offers created.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Coupons Table -->
+    <h3 class="h5">
+        Coupons
+    </h3>
+
+    <div class="table-responsive card mb-4">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Discount</th>
+                    <th>Minimum bill</th>
+                    <th>Usage</th>
+                    <th>Validity</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for coupon in coupons %}
+
+                    <tr>
+
+                        <td>{{ coupon.code }}</td>
+
+                        <td>
+                            {{ coupon.discount_value }}
+                            ({{ coupon.get_discount_type_display }})
+                        </td>
+
+                        <td>{{ coupon.minimum_bill_value }}</td>
+
+                        <td>
+
+                            {{ coupon.usage_count }} /
+
+                            {% if coupon.usage_limit %}
+                                {{ coupon.usage_limit }}
+                            {% else %}
+                                Unlimited
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ coupon.starts_at }} – {{ coupon.ends_at }}
+                        </td>
+
+                        <td>
+
+                            {% if coupon.is_active %}
+                                Active
+                            {% else %}
+                                Inactive
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if user.is_superuser or user.role == "Admin" or user.role == "Accountant" %}
+
+                                <a href="{% url 'customer:coupon_edit' coupon.pk %}">
+                                    Edit
+                                </a>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            No coupons created.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Loyalty Rules Table -->
+    <h3 class="h5">
+        Loyalty Rules
+    </h3>
+
+    <div class="table-responsive card">
+
+        <table class="table mb-0">
+
+            <thead>
+                <tr>
+                    <th>Rule</th>
+                    <th>Spend amount</th>
+                    <th>Points</th>
+                    <th>Redemption value / point</th>
+                    <th>Expiry (days)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for rule in rules %}
+
+                    <tr>
+
+                        <td>{{ rule.name }}</td>
+
+                        <td>{{ rule.spend_amount }}</td>
+
+                        <td>{{ rule.points_per_spend }}</td>
+
+                        <td>{{ rule.redemption_value_per_point }}</td>
+
+                        <td>{{ rule.expiry_days }}</td>
+
+                        <td>
+
+                            {% if rule.is_active %}
+                                Active
+                            {% else %}
+                                Inactive
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            No loyalty rule configured.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

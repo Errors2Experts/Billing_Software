@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.functional import cached_property
 
 from .roles import Role
+import uuid
 
 
 class User(AbstractUser):
@@ -93,6 +94,7 @@ class User(AbstractUser):
 
         return Decimal(str(percent)) <= limit
 
+
     def is_locked(self):
 
         return bool(
@@ -102,13 +104,22 @@ class User(AbstractUser):
 
     def register_failed_login(self):
 
+        now = timezone.now()
+
+
+        if self.locked_until and self.locked_until > now:
+            return True
+
+
+        if self.locked_until and self.locked_until <= now:
+            self.failed_login_attempts = 0
+            self.locked_until = None
+
         self.failed_login_attempts += 1
 
-        if self.failed_login_attempts >= 5:
 
-            self.locked_until = (
-                timezone.now() + timedelta(minutes=15)
-            )
+        if self.failed_login_attempts >= 5:
+            self.locked_until = now + timedelta(minutes=15)
 
         self.save(
             update_fields=[
@@ -132,6 +143,7 @@ class User(AbstractUser):
                     "locked_until",
                 ]
             )
+
 
 
 class UserPreference(models.Model):
@@ -391,3 +403,37 @@ class BackupLog(models.Model):
     def __str__(self):
 
         return f"{self.filename} - {self.status}"
+
+
+
+class PasswordResetOTP(models.Model):
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="password_reset_otps",
+    )
+
+    otp_hash = models.CharField(
+        max_length=128,
+    )
+
+    expires_at = models.DateTimeField()
+
+    attempts = models.PositiveSmallIntegerField(
+        default=0,
+    )
+
+    is_used = models.BooleanField(
+        default=False,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    def is_expired(self):
+        return timezone.now() >= self.expires_at
+
+    def __str__(self):
+        return f"Password OTP - {self.user.email}"

@@ -30,6 +30,46 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
+        // Profile Dropdown
+    const profileToggle = document.getElementById("profileToggle");
+    const profileDropdown = document.getElementById("profileDropdown");
+
+    if (profileToggle && profileDropdown) {
+
+        profileToggle.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            const isHidden = profileDropdown.hidden;
+
+            profileDropdown.hidden = !isHidden;
+
+            profileToggle.setAttribute(
+                "aria-expanded",
+                String(isHidden)
+            );
+
+        });
+
+        document.addEventListener("click", function (event) {
+
+            if (
+                !profileDropdown.contains(event.target) &&
+                !profileToggle.contains(event.target)
+            ) {
+                profileDropdown.hidden = true;
+
+                profileToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            }
+
+        });
+
+    }
+
+
 
     const themeToggle = document.getElementById("themeToggle");
 

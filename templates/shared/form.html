@@ -1,24 +1,116 @@
 
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | Billing Software{% endblock %}
 
 {% block content %}
-<div class="card p-4">
 
-    <h3>{{ title }}</h3>
+<div class="container-fluid py-4 px-3 px-lg-4">
 
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">{{ title }}</h2>
 
-        {{ form.as_p }}
-
-        <button type="submit" class="btn btn-primary">
-            Save
-        </button>
-
-        <a href="javascript:history.back()" class="btn btn-secondary">
-            Cancel
+        <a class="btn btn-outline-secondary" href="javascript:history.back()">
+            Back
         </a>
-    </form>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    {% for field in form %}
+
+                        <div class="col-12 col-md-6">
+
+                            {% if field.field.widget.input_type == "checkbox" %}
+
+                                <div class="form-check mt-4">
+
+                                    {{ field }}
+
+                                    <label
+                                        class="form-check-label"
+                                        for="{{ field.id_for_label }}"
+                                    >
+                                        {{ field.label }}
+                                    </label>
+
+                                </div>
+
+                            {% else %}
+
+                                <label
+                                    class="form-label"
+                                    for="{{ field.id_for_label }}"
+                                >
+                                    {{ field.label }}
+                                </label>
+
+                                {% if field.name == "phone" %}
+
+                                    <div class="phone-input-wrapper">
+
+                                        <span class="phone-prefix">+91</span>
+
+                                        {{ field }}
+
+                                    </div>
+
+                                {% else %}
+
+                                    {{ field }}
+
+                                {% endif %}
+
+                            {% endif %}
+
+                            {% if field.help_text %}
+
+                                <small class="field-help">
+                                    {{ field.help_text }}
+                                </small>
+
+                            {% endif %}
+
+                            {% for error in field.errors %}
+
+                                <small class="field-error">
+                                    {{ error }}
+                                </small>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="mt-4">
+
+                    <button class="btn btn-primary" type="submit">
+                        Save
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
 
 </div>
+
 {% endblock %}
