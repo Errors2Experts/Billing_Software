@@ -1,0 +1,276 @@
+
+/* Login page layout */
+
+.login-page {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: #f5f6f2;
+}
+
+/* Left branding section */
+
+.login-brand-panel {
+    width: 52%;
+    background: #105d50;
+    color: #ffffff;
+    padding: 70px 66px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.login-brand {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.login-message {
+    max-width: 500px;
+}
+
+.login-message h1 {
+    font-size: 44px;
+    line-height: 1.25;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.login-message p {
+    font-size: 17px;
+    line-height: 1.5;
+    color: #e1eee9;
+}
+
+.login-registration {
+    font-size: 14px;
+    color: #e1eee9;
+    margin-bottom: 0;
+}
+
+/* Right login section */
+
+.login-form-panel {
+    width: 48%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 425px;
+}
+
+.login-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.login-heading h2 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.login-heading span {
+    border: 1px solid #d5d8d4;
+    border-radius: 25px;
+    padding: 10px 15px;
+    font-size: 13px;
+}
+
+/* Login form fields */
+
+.login-field {
+    margin-bottom: 18px;
+}
+
+.login-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #555b57;
+    font-size: 14px;
+}
+
+.login-field input {
+    width: 100%;
+    height: 54px;
+    border: 1px solid #d2d5d1;
+    border-radius: 11px;
+    padding: 10px 14px;
+    background: #ffffff;
+    font-size: 15px;
+}
+
+.login-field input:focus {
+    outline: none;
+    border-color: #105d50;
+    box-shadow: 0 0 0 3px rgba(16, 93, 80, 0.12);
+}
+
+/* Forgot password */
+
+.forgot-password {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #105d50;
+    font-size: 14px;
+}
+
+/* Sign in button */
+
+.login-submit {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-radius: 10px;
+    background: #105d50;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.login-submit:hover {
+    background: #0c4c41;
+}
+
+/* Form errors */
+
+.login-error {
+    display: block;
+    color: #c62828;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Remove dashboard left spacing on login */
+
+.main-content.no-sidebar {
+    margin-left: 0;
+    width: 100%;
+}
+
+/* Mobile screen */
+
+@media (max-width: 768px) {
+
+    .login-page {
+        flex-direction: column;
+    }
+
+    .login-brand-panel,
+    .login-form-panel {
+        width: 100%;
+    }
+
+    .login-brand-panel {
+        min-height: 260px;
+        padding: 30px 25px;
+    }
+
+    .login-message h1 {
+        font-size: 30px;
+    }
+
+    .login-message p {
+        font-size: 14px;
+    }
+
+    .login-form-panel {
+        padding: 45px 25px;
+    }
+
+}
+
+
+
+/* OTP verification page */
+
+.otp-description {
+    color: #68716b;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.otp-footer {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.otp-footer p {
+    color: #68716b;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.otp-footer a {
+    display: block;
+    color: #105d50;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 12px;
+}
+
+.otp-footer a:hover {
+    text-decoration: underline;
+}
+
+.otp-footer .otp-back-link {
+    margin-top: 20px;
+}
+
+/* OTP input field */
+
+.login-field input[name="otp"] {
+    text-align: center;
+    letter-spacing: 10px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+
+/* New password page */
+
+.password-help {
+    margin-top: 8px;
+    color: #68716b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.password-help ul {
+    padding-left: 20px;
+    margin-top: 5px;
+}
+
+.login-field input[name="new_password1"],
+.login-field input[name="new_password2"] {
+    width: 100%;
+    height: 54px;
+    border: 1px solid #d2d5d1;
+    border-radius: 11px;
+    padding: 10px 14px;
+    background: #ffffff;
+    font-size: 15px;
+}
+
+.login-field input[name="new_password1"]:focus,
+.login-field input[name="new_password2"]:focus {
+    outline: none;
+    border-color: #105d50;
+    box-shadow: 0 0 0 3px rgba(16, 93, 80, 0.12);
+}
+
+.login-field ul.errorlist {
+    color: #c62828;
+    font-size: 13px;
+    padding-left: 18px;
+    margin-top: 5px;
+}

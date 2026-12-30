@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}Sign in | Billing Software{% endblock %}
+
+{% block content %}
+
+<div class="login-page">
+
+    <div class="login-brand-panel">
+
+        <h2 class="login-brand">Errors2Experts</h2>
+
+        <div class="login-message">
+            <h1>Bills in seconds. Stock always right.</h1>
+
+            <p>
+                Billing, inventory and GST in one place for owners,
+                accountants and cashiers.
+            </p>
+        </div>
+
+        <p class="login-registration">
+            MSME Registered · UDYAM-TN-06-0108008
+        </p>
+
+    </div>
+
+    <div class="login-form-panel">
+
+        <div class="login-form-container">
+
+            <div class="login-heading">
+                <h2>Sign in</h2>
+                <span>EN | தமிழ்</span>
+            </div>
+
+            <form method="post" class="login-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="login-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="login-field">
+
+                    <label for="{{ form.username.id_for_label }}">
+                        Username or email
+                    </label>
+
+                    {{ form.username }}
+
+                    {% for error in form.username.errors %}
+                        <small class="login-error">{{ error }}</small>
+                    {% endfor %}
+
+                </div>
+
+                <div class="login-field">
+
+                    <label for="{{ form.password.id_for_label }}">
+                        Password
+                    </label>
+
+                    {{ form.password }}
+
+                    {% for error in form.password.errors %}
+                        <small class="login-error">{{ error }}</small>
+                    {% endfor %}
+
+                </div>
+
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <a href="{% url 'user_admin:password_reset' %}"
+                   class="forgot-password">
+                    Forgot password?
+                </a>
+
+                <button type="submit" class="login-submit">
+                    Sign in
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,88 @@
+
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ta\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Dashboard"
+msgstr "முகப்பு பலகை"
+
+msgid "Business Overview"
+msgstr "வணிக கண்ணோட்டம்"
+
+msgid "Dark mode"
+msgstr "இருண்ட பயன்முறை"
+
+msgid "Logout"
+msgstr "வெளியேறு"
+
+msgid "Today sales"
+msgstr "இன்றைய விற்பனை"
+
+msgid "bills so far"
+msgstr "இதுவரை உள்ள ரசீதுகள்"
+
+msgid "Bills today"
+msgstr "இன்றைய ரசீதுகள்"
+
+msgid "Avg"
+msgstr "சராசரி"
+
+msgid "per bill"
+msgstr "ஒரு ரசீதுக்கு"
+
+msgid "Pending amount"
+msgstr "நிலுவைத் தொகை"
+
+msgid "customers with dues"
+msgstr "நிலுவைத் தொகை உள்ள வாடிக்கையாளர்கள்"
+
+msgid "Low-stock items"
+msgstr "குறைந்த இருப்புப் பொருட்கள்"
+
+msgid "At or below reorder level"
+msgstr "மறுஆர்டர் அளவில் அல்லது அதற்குக் கீழே"
+
+msgid "Weekly sales"
+msgstr "வாராந்திர விற்பனை"
+
+msgid "This week"
+msgstr "இந்த வாரம்"
+
+msgid "No weekly sales data available."
+msgstr "வாராந்திர விற்பனை விவரங்கள் இல்லை."
+
+msgid "Payment modes"
+msgstr "கட்டண முறைகள்"
+
+msgid "Cash"
+msgstr "பணம்"
+
+msgid "Card"
+msgstr "அட்டை"
+
+msgid "Top-selling products"
+msgstr "அதிகம் விற்பனையான பொருட்கள்"
+
+msgid "No product sales available."
+msgstr "பொருள் விற்பனை விவரங்கள் இல்லை."
+
+msgid "Low-stock alerts"
+msgstr "குறைந்த இருப்பு எச்சரிக்கைகள்"
+
+msgid "View all"
+msgstr "அனைத்தையும் பார்க்க"
+
+msgid "left"
+msgstr "மீதம்"
+
+msgid "No low-stock products available."
+msgstr "குறைந்த இருப்புப் பொருட்கள் இல்லை."
+
+msgid "Logged in as"
+msgstr "உள்நுழைந்துள்ளவர்"
+
+msgid "Role"
+msgstr "பங்கு"

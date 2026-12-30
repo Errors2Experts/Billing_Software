@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <h2 class="mb-4">My Profile</h2>
+
+            <div class="mb-3">
+                <strong>Username:</strong>
+                <span>{{ profile_user.username }}</span>
+            </div>
+
+            <div class="mb-3">
+                <strong>Name:</strong>
+                <span>{{ profile_user.get_full_name }}</span>
+            </div>
+
+            <div class="mb-3">
+                <strong>Email:</strong>
+                <span>{{ profile_user.email }}</span>
+            </div>
+
+            <div class="mb-3">
+                <strong>Phone:</strong>
+                <span>{{ profile_user.phone|default:'-' }}</span>
+            </div>
+
+            <div class="mb-3">
+                <strong>Role:</strong>
+                <span>{{ profile_user.role|default:'-' }}</span>
+            </div>
+
+            <a href="{% url 'user_admin:password_change' %}"
+               class="btn btn-primary">
+                Change Password
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

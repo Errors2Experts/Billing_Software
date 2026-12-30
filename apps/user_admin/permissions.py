@@ -1,0 +1,44 @@
+
+from functools import wraps
+
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    UserPassesTestMixin,
+)
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
+
+
+def role_required(*roles):
+    """Restrict access to users with the specified application roles."""
+
+    def decorator(view):
+
+        @wraps(view)
+        def wrapper(request, *args, **kwargs):
+
+            if not request.user.is_authenticated:
+
+                return redirect_to_login(
+                    request.get_full_path()
+                )
+
+            if request.user.role not in roles:
+
+                raise PermissionDenied
+
+            return view(request, *args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Restrict class-based views to specific application roles."""
+
+    allowed_roles = ()
+
+    def test_func(self):
+
+        return self.request.user.role in self.allowed_roles

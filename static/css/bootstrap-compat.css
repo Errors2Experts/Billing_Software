@@ -1,0 +1,433 @@
+/* Local Bootstrap-compatible styles */
+
+:root {
+    --bs-primary: #116454;
+    --bs-border-color: #e3e8e3;
+    --bs-body-color: #29332f;
+    --bs-body-bg: #f3f4f1;
+}
+
+/* Container */
+
+.container,
+.container-fluid {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+.container {
+    max-width: 1140px;
+}
+
+/* Row */
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: -.5rem;
+}
+
+.row > * {
+    padding-inline: .5rem;
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
+/* Columns */
+
+.col-12 {
+    width: 100%;
+}
+
+.col-auto {
+    width: auto;
+}
+
+.col-sm-8 {
+    width: 66.6667%;
+}
+
+.col-md-3 {
+    width: 25%;
+}
+
+.col-md-4 {
+    width: 33.3333%;
+}
+
+.col-md-5 {
+    width: 41.6667%;
+}
+
+.col-md-6 {
+    width: 50%;
+}
+
+/* Mobile Layout */
+
+@media (max-width: 767px) {
+
+    .col-sm-8,
+    .col-md-3,
+    .col-md-4,
+    .col-md-5,
+    .col-md-6 {
+        width: 100%;
+    }
+
+}
+
+/* Flex Utilities */
+
+.d-flex {
+    display: flex !important;
+}
+
+.d-inline {
+    display: inline !important;
+}
+
+.flex-wrap {
+    flex-wrap: wrap !important;
+}
+
+.align-items-center {
+    align-items: center !important;
+}
+
+.align-middle {
+    vertical-align: middle !important;
+}
+
+.justify-content-between {
+    justify-content: space-between !important;
+}
+
+.justify-content-center {
+    justify-content: center !important;
+}
+
+/* Gaps and Sizes */
+
+.g-2 {
+    gap: .5rem;
+}
+
+.g-3 {
+    gap: 1rem;
+}
+
+.gap-2 {
+    gap: .5rem;
+}
+
+.w-100 {
+    width: 100% !important;
+}
+
+.small {
+    font-size: .875em;
+}
+
+.h4 {
+    font-size: 1.5rem;
+}
+
+.h5 {
+    font-size: 1.25rem;
+}
+
+/* Margin */
+
+.m-0 {
+    margin: 0 !important;
+}
+
+.mb-0 {
+    margin-bottom: 0 !important;
+}
+
+.mb-1 {
+    margin-bottom: .25rem !important;
+}
+
+.mb-2 {
+    margin-bottom: .5rem !important;
+}
+
+.mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem !important;
+}
+
+.mt-2 {
+    margin-top: .5rem !important;
+}
+
+.mt-3 {
+    margin-top: 1rem !important;
+}
+
+.mt-4 {
+    margin-top: 1.5rem !important;
+}
+
+/* Padding */
+
+.p-4 {
+    padding: 1.5rem !important;
+}
+
+.px-3 {
+    padding-inline: 1rem !important;
+}
+
+.px-4 {
+    padding-inline: 1.5rem !important;
+}
+
+.px-lg-4 {
+    padding-inline: 1.5rem !important;
+}
+
+.py-4 {
+    padding-block: 1.5rem !important;
+}
+
+.pt-3 {
+    padding-top: 1rem !important;
+}
+
+/* Text Colors */
+
+.text-center {
+    text-align: center !important;
+}
+
+.text-danger {
+    color: #b02a37 !important;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* Background Colors */
+
+.bg-danger {
+    background: #dc3545 !important;
+    color: #fff;
+}
+
+.bg-success {
+    background: #198754 !important;
+    color: #fff;
+}
+
+/* Shadow */
+
+.shadow-sm {
+    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important;
+}
+
+/* Card */
+
+.card {
+    background: #fff;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .65rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    margin-bottom: 1rem;
+}
+
+.card-body {
+    padding: 1rem;
+}
+
+/* Badge */
+
+.badge {
+    display: inline-block;
+    padding: .35em .65em;
+    font-size: .75em;
+    font-weight: 700;
+    border-radius: .375rem;
+    background: #6c757d;
+    color: #fff;
+}
+
+/* Buttons */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .45rem .85rem;
+    border: 1px solid transparent;
+    border-radius: .375rem;
+    font: inherit;
+    font-size: .9rem;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: #116454;
+    border-color: #116454;
+    color: #fff;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: #fff;
+}
+
+.btn-outline-primary {
+    background: transparent;
+    border-color: #116454;
+    color: #116454;
+}
+
+.btn-outline-secondary {
+    background: transparent;
+    border-color: #6c757d;
+    color: #6c757d;
+}
+
+.btn-outline-warning {
+    background: transparent;
+    border-color: #ffc107;
+    color: #856404;
+}
+
+.btn-sm {
+    padding: .25rem .5rem;
+    font-size: .8rem;
+}
+
+/* Form */
+
+.form-label {
+    display: block;
+    margin-bottom: .35rem;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    display: block;
+    width: 100%;
+    padding: .5rem .7rem;
+    border: 1px solid #ced4da;
+    border-radius: .375rem;
+    background: #fff;
+    color: #212529;
+    font: inherit;
+    line-height: 1.4;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.form-check-input {
+    width: 1rem;
+    height: 1rem;
+}
+
+.form-check-label {
+    display: inline-block;
+}
+
+.form-text {
+    font-size: .85rem;
+    color: #6c757d;
+}
+
+/* Table */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: transparent;
+}
+
+.table th,
+.table td {
+    padding: .65rem .75rem;
+    border-bottom: 1px solid #dee2e6;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.table-striped tbody tr:nth-child(odd) {
+    background: rgba(0,0,0,.025);
+}
+
+.table-hover tbody tr:hover {
+    background: rgba(17,100,84,.06);
+}
+
+/* Alerts */
+
+.alert {
+    padding: .8rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .375rem;
+    margin-bottom: 1rem;
+}
+
+.alert-danger {
+    background: #f8d7da;
+    color: #842029;
+    border-color: #f5c2c7;
+}
+
+.alert-success {
+    background: #d1e7dd;
+    color: #0f5132;
+    border-color: #badbcc;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    color: #664d03;
+    border-color: #ffecb5;
+}
+
+.alert-info {
+    background: #cff4fc;
+    color: #055160;
+    border-color: #b6effb;
+}
+
+/* Small Screen Layout */
+
+@media (max-width: 700px) {
+
+    .container {
+        max-width: 100%;
+    }
+
+    .dashboard-container {
+        padding: 16px !important;
+    }
+
+    .table th,
+    .table td {
+        white-space: nowrap;
+    }
+
+}
